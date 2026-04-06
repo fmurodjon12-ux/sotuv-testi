@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top Sales Pro Test</title>
+    <style>
+        body { margin:0; font-family: Arial; background: linear-gradient(180deg,#000,#111); color:#fff; text-align:center; }
+        .container { padding:20px; max-width:500px; margin:auto; }
+        h1 { font-size:26px; }
+        p { color:#aaa; }
+        .btn { background:linear-gradient(45deg,#ffd700,#ffb700); color:#000; padding:15px; border:none; width:100%; margin-top:20px; font-size:16px; border-radius:12px; cursor:pointer; font-weight:bold; }
+        .option { border:1px solid #333; padding:15px; margin:10px 0; border-radius:12px; cursor:pointer; transition:0.3s; }
+        .option:hover { background:#222; }
+        .hidden { display:none; }
+        .progress { height:6px; background:#222; margin-bottom:20px; border-radius:10px; }
+        .progress-bar { height:6px; background:#ffd700; width:0%; border-radius:10px; }
+        input { width:100%; padding:15px; margin-top:10px; border-radius:10px; border:none; background:#111; color:#fff; }
+        .loader { font-size:18px; margin-top:50px; animation: pulse 1s infinite; }
+        @keyframes pulse { 0% {opacity:0.3;} 50% {opacity:1;} 100% {opacity:0.3;} }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start">
+        <h1>Siz sotuvchimisiz yoki shunchaki sotaman deb o‘ylaysizmi?</h1>
+        <p>3 daqiqalik test orqali darajangizni biling</p>
+        <button class="btn" onclick="startTest()">Boshlash</button>
+    </div>
+    <div id="quiz" class="hidden">
+        <div class="progress"><div class="progress-bar" id="bar"></div></div>
+        <h2 id="question"></h2>
+        <div id="options"></div>
+    </div>
+    <div id="loading" class="hidden"><div class="loader">Natijangiz analiz qilinmoqda...</div></div>
+    <div id="result" class="hidden">
+        <h2 id="resultTitle"></h2>
+        <p id="resultText"></p>
+        <input id="name" placeholder="Ismingiz">
+        <input id="phone" placeholder="Telefon raqamingiz">
+        <button class="btn" onclick="sendLead()">Natijani olish</button>
+    </div>
+</div>
+<script>
+    let current=0; let score=0;
+    const questions=[
+        {q:"Mijoz 'o‘ylab ko‘raman' desa?",a:["Mayli","Keyin yozaman","Sababini aniqlayman"],c:2},
+        {q:"Sotuv nima?",a:["Gapirish","Mahsulot","Muammo yechish"],c:2},
+        {q:"Narx qimmat desa?",a:["Chegirma","Tushuntiraman","Sababini ochaman"],c:2},
+        {q:"Mijoz javob bermasa?",a:["To‘xtayman","Yana yozaman","Qiziqtiraman"],c:2},
+        {q:"Sotuvdagi asosiy xato?",a:["Ko‘p gap","Tushunmaslik","Arzon"],c:1}
+    ];
+    function startTest(){
+        document.getElementById("start").classList.add("hidden");
+        document.getElementById("quiz").classList.remove("hidden");
+        showQuestion();
+    }
+    function showQuestion(){
+        let q=questions[current];
+        document.getElementById("question").innerText=(current+1)+"/"+questions.length+" - "+q.q;
+        let html="";
+        q.a.forEach((opt,i)=>{ html+=`<div class="option" onclick="answer(${i})">${opt}</div>`; });
+        document.getElementById("options").innerHTML=html;
+        document.getElementById("bar").style.width=(current/questions.length*100)+"%";
+    }
+    function answer(i){
+        if(i===questions[current].c) score++;
+        current++;
+        if(current<questions.length){ showQuestion(); }
+        else{
+            document.getElementById("quiz").classList.add("hidden");
+            document.getElementById("loading").classList.remove("hidden");
+            setTimeout(()=>{ document.getElementById("loading").classList.add("hidden"); showResult(); },2000);
+        }
+    }
+    function showResult(){
+        document.getElementById("result").classList.remove("hidden");
+        let title="",text="";
+        if(score<=2){ title="Siz hali sotuvchi emassiz"; text="Siz mijozni tushunmayapsiz."; }
+        else if(score<=4){ title="Siz o‘rtacha sotuvchisiz"; text="Sizda potensial bor, lekin tizim yo‘q."; }
+        else{ title="Siz kuchli sotuvchisiz"; text="Siz yaxshi ishlayapsiz!"; }
+        document.getElementById("resultTitle").innerText=title;
+        document.getElementById("resultText").innerText=text;
+    }
+    function sendLead(){
+        let name=document.getElementById("name").value;
+        let phone=document.getElementById("phone").value;
+        let msg=`Yangi lead:%0AIsm: ${name}%0ATel: ${phone}%0ABall: ${score}`;
+        window.open(`https://t.me/m_fayzullayev01?text=${msg}`);
+    }
+</script>
+</body>
+</html>
